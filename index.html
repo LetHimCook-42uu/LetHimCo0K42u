@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pragati ✨</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  overflow:hidden;
+  font-family:sans-serif;
+  background:#0c0e17;
+}
+
+/* CANVAS */
+canvas{
+  position:absolute;
+  top:0;left:0;
+  z-index:0;
+}
+
+/* NAME */
+.name{
+  position:absolute;
+  top:25px;
+  width:100%;
+  text-align:center;
+  font-size:26px;
+  color:white;
+  z-index:2;
+  letter-spacing:2px;
+}
+
+/* STACK */
+.stack{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;
+}
+
+/* CARD */
+.card{
+  width:170px;
+  height:240px;
+  border-radius:18px;
+  position:absolute;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:12px;
+  color:white;
+  font-size:14px;
+  cursor:pointer;
+  transition:0.4s;
+}
+
+/* GRADIENT */
+.card:nth-child(1){background:linear-gradient(135deg,#667eea,#764ba2)}
+.card:nth-child(2){background:linear-gradient(135deg,#ff9a9e,#fad0c4)}
+.card:nth-child(3){background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+.card:nth-child(4){background:linear-gradient(135deg,#fbc2eb,#a6c1ee)}
+.card:nth-child(5){background:linear-gradient(135deg,#ffecd2,#fcb69f)}
+.card:nth-child(6){background:linear-gradient(135deg,#84fab0,#8fd3f4)}
+.card:nth-child(7){background:linear-gradient(135deg,#fccb90,#d57eeb)}
+.card:nth-child(8){background:linear-gradient(135deg,#e0c3fc,#8ec5fc)}
+.card:nth-child(9){background:linear-gradient(135deg,#f093fb,#f5576c)}
+.card:nth-child(10){background:linear-gradient(135deg,#4facfe,#00f2fe)}
+
+.swipe-left{transform:translateX(-400px) rotate(-20deg);opacity:0}
+.swipe-right{transform:translateX(400px) rotate(20deg);opacity:0}
+
+/* MINI PLAYER */
+.mini{
+  position:absolute;
+  bottom:20px;
+  right:20px;
+  width:50px;height:50px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.2);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  z-index:2;
+}
+
+/* FULL PLAYER */
+.player{
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  width:250px;
+  padding:12px;
+  border-radius:18px;
+  background:rgba(255,255,255,0.1);
+  color:white;
+  transform:scale(0);
+  transform-origin:bottom left;
+  transition:0.3s;
+  z-index:2;
+}
+.player.active{transform:scale(1)}
+
+.controls{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="name" id="nameText"></div>
+
+<div class="stack" id="stack"></div>
+
+<div class="mini" onclick="togglePlayer()">🎧</div>
+
+<div class="player" id="player">
+  <div>Now Playing 🎵</div>
+  <input type="range" id="progress">
+  <div class="controls">
+    <button onclick="prev()">⏮</button>
+    <button onclick="toggle()">▶️</button>
+    <button onclick="next()">⏭</button>
+  </div>
+  <input type="range" id="volume" min="0" max="1" step="0.01">
+</div>
+
+<script>
+/* TEXTS */
+const texts=[
+"Tu genuinely bohot achi hai 🙂",
+"Thodi funny ho but interesting 😂",
+"Hardworking level strong 💯",
+"Study focus solid 📚",
+"Simple rehna best hai ✨",
+"Teri vibe positive hai 🌼",
+"Random hona bhi talent hai 😄",
+"Consistency on point 👍",
+"Different soch achhi hai 🌙",
+"Bas aise hi rehna always 🙂"
+];
+
+/* CREATE CARDS */
+const stack=document.getElementById("stack");
+
+texts.forEach((t,i)=>{
+ let c=document.createElement("div");
+ c.className="card";
+ c.innerHTML="🌙<br><br>"+t;
+ c.style.zIndex=10-i;
+ stack.appendChild(c);
+ drag(c);
+});
+
+/* DRAG */
+function drag(el){
+ let startX=0;
+
+ el.onmousedown=el.ontouchstart=(e)=>{
+  startX=e.touches?e.touches[0].clientX:e.clientX;
+
+  document.onmousemove=document.ontouchmove=(e)=>{
+    let x=(e.touches?e.touches[0].clientX:e.clientX)-startX;
+    el.style.transform=`translateX(${x}px) rotate(${x/10}deg)`;
+  };
+
+  document.onmouseup=document.ontouchend=()=>{
+    let x=parseInt(el.style.transform.match(/translateX\((.*)px\)/)?.[1]||0);
+
+    if(Math.abs(x)>100){
+      newFlower();
+      el.classList.add(x>0?"swipe-right":"swipe-left");
+      setTimeout(()=>el.remove(),300);
+    }else{
+      el.style.transform="";
+    }
+  };
+ }
+}
+
+/* NAME ANIMATION */
+let name="Pragati";
+let i=0;
+function typeName(){
+ if(i<name.length){
+  document.getElementById("nameText").innerHTML+=name[i];
+  i++;
+  setTimeout(typeName,120);
+ }
+}
+typeName();
+
+/* CANVAS */
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let flowers=[];
+
+function newFlower(){
+ let hue=Math.random()*360;
+ document.body.style.background=`hsl(${hue},30%,10%)`;
+
+ flowers.push({t:0,hue:hue,petals:Math.floor(Math.random()*5)+3});
+}
+
+function draw(){
+ ctx.fillStyle="rgba(12,14,23,0.08)";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ flowers.forEach(f=>{
+  let cx=canvas.width/2;
+  let cy=canvas.height/2;
+
+  ctx.beginPath();
+
+  for(let a=0;a<f.t;a+=0.04){
+    let r=120*Math.sin(f.petals*a);
+    let x=cx+r*Math.cos(a);
+    let y=cy+r*Math.sin(a);
+
+    ctx.lineWidth=1;
+    ctx.lineTo(x,y);
+  }
+
+  ctx.strokeStyle=`hsl(${f.hue},80%,70%)`;
+  ctx.stroke();
+
+  f.t+=0.02;
+ });
+
+ requestAnimationFrame(draw);
+}
+draw();
+
+/* MUSIC */
+let audio=new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3");
+
+function toggle(){audio.paused?audio.play():audio.pause();}
+function next(){audio.currentTime+=10}
+function prev(){audio.currentTime-=10}
+
+document.getElementById("volume").oninput=e=>{
+ audio.volume=e.target.value;
+};
+
+function togglePlayer(){
+ document.getElementById("player").classList.toggle("active");
+}
+</script>
+
+</body>
+</html>
